@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Response AI Platform</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>AI Disaster Communication & Resource Allocation</h1>
+
+        <div class="dashboard">
+            <div class="panel">
+                <h2>Active Incidents</h2>
+                <ul id="incidentList">
+                    {% for incident in incidents %}
+                    <li>
+                        <strong>{{ incident.location }}</strong> |
+                        Severity: {{ incident.severity }} |
+                        People: {{ incident.people }}
+                        <button onclick="allocate({{ incident.id }})">Allocate Resources</button>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="panel">
+                <h2>Allocation Result</h2>
+                <div id="result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function allocate(incidentId) {
+            fetch('/allocate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({incident_id: incidentId})
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('result').innerHTML = `
+                    <h3>${data.message}</h3>
+                    <p><strong>Team:</strong> ${data.team.name} (Capacity: ${data.team.capacity})</p>
+                    <p><strong>Water:</strong> ${data.resources.water} liters</p>
+                    <p><strong>Food:</strong> ${data.resources.food} packets</p>
+                    <p><strong>Ambulance:</strong> ${data.resources.ambulance}</p>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
